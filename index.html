@@ -93,7 +93,7 @@
 
 
 
-<div class="footer"><span>NHA TRANG HUB · v1.0</span><span>Примеры услуг и партнёрские предложения · отправка заявок пока не подключена</span></div></div>
+<div class="footer"><span>NHA TRANG HUB · v1.0</span><span>Услуги и партнёрские предложения · заявки отправляются напрямую в HUB</span></div></div>
 <div id="hubWidget"><button id="hubFab" aria-label="Открыть HUB-помощника" onclick="toggleHubWidget()">✦</button><section id="hubFloat" class="panel"><div class="floathead"><div><b>✦ HUB-помощник</b><small>Автоматический помощник пока не подключён</small></div><button class="x" onclick="toggleHubWidget()">✕</button></div><div class="chatbox" id="chat"><div class="bubble">Привет! 👋 Я HUB-помощник. Опиши задачу — помогу сориентироваться по разделам или подготовить сообщение.</div></div><div class="chatinput"><input id="chatInput" placeholder="Напиши свой вопрос…" onkeydown="if(event.key==='Enter')sendChat()"><button onclick="sendChat()">➤</button></div><div class="quick"><button onclick="quick('Ищу квартиру с кошкой')">🏠 Жильё</button><button onclick="quick('Нужен ремонт байка')">🛵 Байк</button><button onclick="quick('Переведи фразу на вьетнамский')">🇻🇳 Перевод</button></div></section></div><div class="modalbg" id="modal" onclick="if(event.target.id==='modal')closeModal()"><div class="modal" id="modalContent"></div></div><div class="toast" id="toast"></div>
 <script>
 const cats={housing:{title:'🏠 Жильё',desc:'Поиск квартиры, дома или комнаты для краткосрочной и долгосрочной аренды.',keys:['жиль','кварт','дом','аренд','недвиж'],items:['Фильтр по бюджету','Срок аренды и дата въезда','Количество комнат','Питомцы и дополнительные условия','Контакт владельца / агента']},bike:{title:'🛵 Байки и транспорт',desc:'Аренда, покупка, ремонт, эксклюзивная покраска, восстановление и подбор транспорта.',keys:['байк','мопед','мото','ремонт','транспорт','скутер','покраск','восстанов'],items:['Аренда и покупка','Мастерские и обслуживание','Запрос ремонта','Эксклюзивная покраска байка','Восстановление байка','Подбор по типу и сроку','Доставка / эвакуация']},exchange:{title:'💱 Обмен валют',desc:'Информация и заявки на обмен через законных партнёров. HUB не принимает и не хранит деньги.',keys:['обмен','валют','донг','доллар','рубл','деньги'],items:['Указание валют и суммы','Информация о партнёрах','Запрос условий','Проверка курса перед операцией']},airport:{title:'✈️ Аэропорт и поездки',desc:'Трансфер, Fast Track и помощь в организации поездок.',keys:['аэропорт','fast track','трансфер','такси','поезд'],items:['Трансфер','Fast Track через партнёра','Заявка с рейсом и временем','Поездки между городами']},connect:{title:'📱 Связь и eSIM',desc:'SIM-карты, eSIM, интернет и помощь с настройкой.',keys:['сим','sim','esim','связ','интернет','телефон'],items:['Подбор тарифов','Покупка / активация eSIM','Настройка телефона','Помощь с интернетом']},services:{title:'🧰 Мастера и услуги',desc:'Ремонт, строительство, бытовая помощь, обслуживание недвижимости и организационные услуги для частных клиентов и бизнеса.',keys:['мастер','ремонт','убор','сантех','электр','услуг','предприним','бизнес','закуп','персонал','сотрудник','управлен','апартамент','клининг','переезд','подрядчик'],items:['Ремонт и строительство','Уборка','Электрика / сантехника','Бытовая помощь','Запрос специалиста','Организация закупок','Поиск сотрудников и персонала для заведений','Приёмка квартир перед заселением','Поиск мастеров и ремонтников','Сопровождение бытовых вопросов','Сервис по обслуживанию апартаментов','Координация клининга и мелкого ремонта','Рекламное продвижение местных заведений среди русскоязычной аудитории','Создание сайтов и рекламных страниц для местного бизнеса','Помощь с организацией переезда','Организация ремонтов']},places:{title:'📍 Город и места',desc:'Полезные места, рестораны, магазины, прогулки и маршруты.',keys:['город','мест','ресторан','кафе','маршрут','карта','где'],items:['Каталог мест','Рекомендации','Маршруты и прогулки','Полезные контакты']},transfer:{title:'🚐 Трансфер и визаран',desc:'Помощь с трансферами, поездками к границе и организацией визарана. Условия и документы уточняются индивидуально.',keys:['трансфер','визаран','границ','виза','visa run','поездка'],items:['Трансфер по городу и между городами','Поездки к границе','Организация визарана через партнёров','Подбор маршрута и уточнение документов']},spa:{title:'🌴 СПА и отдых',desc:'Массаж, СПА-процедуры, релакс и варианты отдыха в Нячанге.',keys:['спа','spa','массаж','релакс','отдых','wellness'],items:['Массаж и СПА','Релакс-процедуры','Подбор места по району и бюджету','Запрос бронирования через партнёра']}};
@@ -509,7 +509,92 @@ function hubSosCopy(txt){if(navigator.clipboard){navigator.clipboard.writeText(t
     return result;
   };
 })();</script>
-</body></html>
+</body>
+<script id="nhatranghub-real-form-submission">
+(function () {
+  const WORKER_URL = 'https://nhatranghub-notifications.lexavasilevich12.workers.dev';
+
+  function labelFor(control) {
+    const label = control.closest('label');
+    if (!label) return control.getAttribute('placeholder') || control.name || 'Поле';
+    let text = '';
+    for (const node of label.childNodes) {
+      if (node === control) break;
+      if (node.nodeType === Node.TEXT_NODE) text += node.textContent;
+    }
+    text = text.replace(/\s+/g, ' ').trim().replace(/[:：]\s*$/, '');
+    return text || control.getAttribute('placeholder') || control.name || 'Поле';
+  }
+
+  async function sendForm(form) {
+    const modal = form.closest('#modalContent') || form.closest('.modal');
+    const heading = modal?.querySelector('.modalhead h3')?.textContent?.trim() || 'Заявка NhaTrangHub';
+    const payload = {
+      site: 'nhatranghub.cloud',
+      form: heading,
+      submitted_at: new Date().toISOString()
+    };
+
+    form.querySelectorAll('input, textarea, select').forEach((control, index) => {
+      if (control.type === 'button' || control.type === 'submit' || control.type === 'reset') return;
+      if (control.type === 'checkbox' && !control.checked) return;
+      if (control.type === 'radio' && !control.checked) return;
+      const value = (control.value || '').trim();
+      if (!value) return;
+      let key = labelFor(control);
+      if (Object.prototype.hasOwnProperty.call(payload, key)) key += ' ' + (index + 1);
+      payload[key] = value;
+    });
+
+    const button = form.querySelector('button[type="submit"], button:not([type])');
+    const originalText = button?.textContent;
+    if (button) {
+      button.disabled = true;
+      button.textContent = 'Отправляем…';
+    }
+
+    try {
+      const response = await fetch(WORKER_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      let result = {};
+      try { result = await response.json(); } catch (_) {}
+      if (!response.ok || result.success !== true) {
+        throw new Error(result.error || ('HTTP ' + response.status));
+      }
+      if (typeof window.toast === 'function') window.toast('Заявка отправлена! Мы свяжемся с вами.');
+      if (typeof window.closeModal === 'function') window.closeModal();
+    } catch (error) {
+      console.error('NhaTrangHub form submission failed:', error);
+      if (typeof window.toast === 'function') {
+        window.toast('Не удалось отправить заявку. Проверьте интернет и попробуйте ещё раз.');
+      } else {
+        alert('Не удалось отправить заявку. Попробуйте ещё раз.');
+      }
+      if (button) {
+        button.disabled = false;
+        button.textContent = originalText;
+      }
+    }
+  }
+
+  // Перехватываем формы заявок в модальном окне до старых демо-обработчиков.
+  // Локальную форму добавления объявления в админке не трогаем.
+  document.addEventListener('submit', function (event) {
+    const form = event.target;
+    if (!(form instanceof HTMLFormElement)) return;
+    if (form.id === 'newListing') return;
+    if (!form.closest('#modalContent')) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    sendForm(form);
+  }, true);
+})();
+</script>
+
+</html>
 
 <style id="spa-cards-images">.spaOfferThumb{width:82px;height:82px;flex-shrink:0;border-radius:16px;background-size:cover;background-position:center;border:1px solid var(--line)}.spaOfferRow{display:flex;gap:14px;align-items:center;border:1px solid var(--line);border-radius:17px;padding:12px;margin:12px 0}.spaOfferRow p{margin:5px 0;color:var(--muted);font-size:13px}.spaOfferRow button{margin-top:6px}</style>
 <script id="spa-no-price-image-fix">
